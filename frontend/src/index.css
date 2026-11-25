@@ -12,3 +12,13 @@
 body {
   @apply bg-ink text-slate-200 antialiased;
 }
+
+.leaflet-container {
+  background: #0b1220;
+  border-radius: 0.75rem;
+}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #111a2e;
+  color: #e2e8f0;
+}

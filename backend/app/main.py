@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import analytics, models, schemas
+from . import analytics, models, oportunidades, schemas
 from .db import Base, SessionLocal, engine, get_db
 from .seed import popular_se_vazio
 
@@ -18,7 +18,7 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="ImobiScan API", version="0.3.0", lifespan=lifespan)
+app = FastAPI(title="ImobiScan API", version="0.4.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -119,3 +119,40 @@ def mercado_tendencia(bairro: str | None = None, db: Session = Depends(get_db)):
     if bairro:
         q = q.where(models.Imovel.bairro == bairro)
     return analytics.tendencia_mensal(db.scalars(q).all())
+
+
+@app.get("/api/oportunidades")
+def listar_oportunidades(desconto_min: float = Query(12, ge=0, le=90), db: Session = Depends(get_db)):
+    todos = db.scalars(select(models.Imovel)).all()
+    por_id = {i.id: i for i in todos}
+    resultado = []
+    for op in oportunidades.detectar(todos, desconto_min / 100):
+        imovel = schemas.ImovelOut.model_validate(por_id[op["imovel_id"]]).model_dump()
+        resultado.append({**op, "imovel": imovel})
+    return resultado
+
+
+@app.get("/api/imoveis/{imovel_id}/avaliacao")
+def avaliar_imovel(imovel_id: int, db: Session = Depends(get_db)):
+    todos = db.scalars(select(models.Imovel)).all()
+    alvo = next((i for i in todos if i.id == imovel_id), None)
+    if not alvo:
+        raise HTTPException(404, "Imóvel não encontrado")
+    avaliacao = oportunidades.avaliar(alvo, todos)
+    if not avaliacao:
+        raise HTTPException(422, "Poucos imóveis comparáveis para avaliar")
+    return avaliacao
+
+
+@app.get("/api/comparar", response_model=list[schemas.ImovelOut])
+def comparar(ids: str = Query(..., description="IDs separados por vírgula"), db: Session = Depends(get_db)):
+    try:
+        lista = [int(x) for x in ids.split(",") if x.strip()]
+    except ValueError:
+        raise HTTPException(422, "IDs inválidos")
+    if not 2 <= len(lista) <= 4:
+        raise HTTPException(422, "Escolha de 2 a 4 imóveis")
+    imoveis = [db.get(models.Imovel, i) for i in lista]
+    if any(i is None for i in imoveis):
+        raise HTTPException(404, "Imóvel não encontrado")
+    return imoveis

@@ -42,3 +42,14 @@ export type Tendencia = {
   serie: { mes: string; preco_m2_indice: number; anuncios: number }[]
   variacao_pct: number
 }
+
+export type Oportunidade = {
+  imovel_id: number
+  comparaveis: number
+  comparaveis_ids: number[]
+  mediana_m2_comparaveis: number
+  preco_justo_estimado: number
+  desconto_pct: number
+  economia_estimada: number
+  imovel: Imovel
+}

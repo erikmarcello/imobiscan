@@ -1,4 +1,4 @@
-import type { BairroStats, Imovel, ImovelInput, Resumo, Tendencia } from './types'
+import type { BairroStats, Imovel, ImovelInput, Oportunidade, Resumo, Tendencia } from './types'
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/api${path}`, {
@@ -32,5 +32,7 @@ export const api = {
   bairros: () => request<string[]>('/bairros'),
   resumo: () => request<Resumo>('/mercado/resumo'),
   mercadoBairros: (tipo?: string) => request<BairroStats[]>(`/mercado/bairros${query({ tipo })}`),
+  oportunidades: (desconto_min: number) => request<Oportunidade[]>(`/oportunidades?desconto_min=${desconto_min}`),
+  comparar: (ids: number[]) => request<Imovel[]>(`/comparar?ids=${ids.join(',')}`),
   tendencia: (bairro?: string) => request<Tendencia>(`/mercado/tendencia${query({ bairro })}`),
 }

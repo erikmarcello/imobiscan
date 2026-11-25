@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, type Filtros } from '../api'
 import { Card } from '../components/Card'
+import Comparacao from '../components/Comparacao'
 import ImovelForm from '../components/ImovelForm'
 import PageHeader from '../components/PageHeader'
 import { moeda, numero, plural } from '../format'
@@ -15,6 +16,8 @@ export default function Imoveis() {
   const [editando, setEditando] = useState<Imovel | null | undefined>(undefined)
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
+  const [selecionados, setSelecionados] = useState<number[]>([])
+  const [comparando, setComparando] = useState<Imovel[] | null>(null)
 
   const carregar = useCallback(async () => {
     setCarregando(true)
@@ -44,6 +47,14 @@ export default function Imoveis() {
     api.bairros().then(setBairros)
   }
 
+  function alternar(id: number) {
+    setSelecionados((s) => (s.includes(id) ? s.filter((x) => x !== id) : s.length < 4 ? [...s, id] : s))
+  }
+
+  async function comparar() {
+    setComparando(await api.comparar(selecionados))
+  }
+
   async function remover(imovel: Imovel) {
     if (!confirm(`Remover "${imovel.titulo}"?`)) return
     await api.removerImovel(imovel.id)
@@ -53,10 +64,19 @@ export default function Imoveis() {
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <PageHeader title="Imóveis" subtitle="Cadastrar, editar e pesquisar propriedades" />
-        <button onClick={() => setEditando(null)} className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-ink hover:brightness-110">
+        <PageHeader title="Imóveis" subtitle="Cadastrar, editar, pesquisar e comparar propriedades" />
+        <div className="flex gap-3">
+          <button
+            onClick={comparar}
+            disabled={selecionados.length < 2}
+            className="rounded-lg border border-line px-4 py-2 text-sm font-semibold text-white hover:bg-line disabled:opacity-40"
+          >
+            Comparar ({selecionados.length})
+          </button>
+          <button onClick={() => setEditando(null)} className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-ink hover:brightness-110">
           + Novo imóvel
-        </button>
+          </button>
+        </div>
       </div>
 
       <Card className="mb-6">
@@ -98,6 +118,7 @@ export default function Imoveis() {
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="text-xs uppercase text-slate-500">
               <tr className="border-b border-line">
+                <th className="w-8 py-2" />
                 <th className="py-2 pr-3">Imóvel</th>
                 <th className="py-2 pr-3">Bairro</th>
                 <th className="py-2 pr-3 text-right">Área</th>
@@ -109,6 +130,15 @@ export default function Imoveis() {
             <tbody>
               {imoveis.map((i) => (
                 <tr key={i.id} className="border-b border-line/60 hover:bg-line/40">
+                  <td className="py-3">
+                    <input
+                      type="checkbox"
+                      className="accent-brand"
+                      checked={selecionados.includes(i.id)}
+                      onChange={() => alternar(i.id)}
+                      aria-label={`Selecionar ${i.titulo} para comparar`}
+                    />
+                  </td>
                   <td className="py-3 pr-3">
                     <p className="font-medium text-white">{i.titulo}</p>
                     <p className="text-xs text-slate-500">
@@ -133,6 +163,8 @@ export default function Imoveis() {
           </table>
         </div>
       </Card>
+
+      {comparando && <Comparacao imoveis={comparando} onFechar={() => setComparando(null)} />}
 
       {editando !== undefined && (
         <ImovelForm inicial={editando ?? undefined} bairros={bairros} onSalvar={salvar} onCancelar={() => setEditando(undefined)} />

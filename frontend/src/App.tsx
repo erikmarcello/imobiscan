@@ -3,6 +3,7 @@ import Sidebar, { type PageKey } from './components/Sidebar'
 import Dashboard from './pages/Dashboard'
 import Imoveis from './pages/Imoveis'
 import Mercado from './pages/Mercado'
+import Oportunidades from './pages/Oportunidades'
 import Placeholder from './pages/Placeholder'
 
 export default function App() {
@@ -15,7 +16,7 @@ export default function App() {
         {page === 'dashboard' && <Dashboard />}
         {page === 'imoveis' && <Imoveis />}
         {page === 'mercado' && <Mercado />}
-        {page === 'oportunidades' && <Placeholder title="Oportunidades" subtitle="Imóveis abaixo dos comparáveis" />}
+        {page === 'oportunidades' && <Oportunidades />}
         {page === 'simulador' && <Placeholder title="Simulador financeiro" subtitle="Entrada, parcelas e custos" />}
       </main>
     </div>
