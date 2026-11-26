@@ -53,3 +53,31 @@ export type Oportunidade = {
   economia_estimada: number
   imovel: Imovel
 }
+
+export type SimulacaoInput = {
+  valor_imovel: number
+  entrada: number
+  taxa_anual_pct: number
+  prazo_meses: number
+  itbi_pct: number
+  cartorio_pct: number
+}
+
+export type TabelaResumo = {
+  primeira_parcela: number
+  ultima_parcela: number
+  total_pago: number
+  total_juros: number
+  evolucao: { mes: number; parcela: number; saldo: number }[]
+}
+
+export type SimulacaoResultado = {
+  valor_financiado: number
+  entrada_pct: number
+  taxa_mensal_pct: number
+  custos_compra: { itbi: number; cartorio: number; total: number }
+  dinheiro_na_mao: number
+  renda_minima_sac: number
+  price: TabelaResumo
+  sac: TabelaResumo
+}

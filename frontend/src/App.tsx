@@ -4,10 +4,16 @@ import Dashboard from './pages/Dashboard'
 import Imoveis from './pages/Imoveis'
 import Mercado from './pages/Mercado'
 import Oportunidades from './pages/Oportunidades'
-import Placeholder from './pages/Placeholder'
+import Simulador from './pages/Simulador'
 
 export default function App() {
   const [page, setPage] = useState<PageKey>('dashboard')
+  const [valorSimulado, setValorSimulado] = useState<number>()
+
+  function simular(valor: number) {
+    setValorSimulado(valor)
+    setPage('simulador')
+  }
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
@@ -16,8 +22,8 @@ export default function App() {
         {page === 'dashboard' && <Dashboard />}
         {page === 'imoveis' && <Imoveis />}
         {page === 'mercado' && <Mercado />}
-        {page === 'oportunidades' && <Oportunidades />}
-        {page === 'simulador' && <Placeholder title="Simulador financeiro" subtitle="Entrada, parcelas e custos" />}
+        {page === 'oportunidades' && <Oportunidades onSimular={simular} />}
+        {page === 'simulador' && <Simulador key={valorSimulado} valorInicial={valorSimulado} />}
       </main>
     </div>
   )

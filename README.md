@@ -32,7 +32,7 @@ Abra http://localhost:5173.
 - [x] Cadastro de imóveis
 - [x] Preço por m² e análise de mercado
 - [x] Comparação e detector de oportunidades (com mapa)
-- [ ] Simulador financeiro
+- [x] Simulador financeiro (SAC e Price, ITBI e cartório)
 - [ ] Relatórios e IA
 
 ## Como o detector de oportunidades funciona

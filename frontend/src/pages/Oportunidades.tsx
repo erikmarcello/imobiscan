@@ -8,7 +8,7 @@ import type { Oportunidade } from '../types'
 
 const cor = (desconto: number) => (desconto >= 25 ? '#ef4444' : desconto >= 18 ? '#f59e0b' : '#22c55e')
 
-export default function Oportunidades() {
+export default function Oportunidades({ onSimular }: { onSimular: (valor: number) => void }) {
   const [desconto, setDesconto] = useState(12)
   const [lista, setLista] = useState<Oportunidade[]>([])
 
@@ -66,6 +66,9 @@ export default function Oportunidades() {
                   <p className="font-semibold text-slate-300">{moeda(o.preco_justo_estimado)}</p>
                 </div>
               </div>
+              <button onClick={() => onSimular(o.imovel.preco)} className="mt-3 text-xs font-semibold text-brand hover:underline">
+                Simular financiamento →
+              </button>
             </div>
           ))}
         </div>

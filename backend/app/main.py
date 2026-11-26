@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import analytics, models, oportunidades, schemas
+from . import analytics, financiamento, models, oportunidades, schemas
 from .db import Base, SessionLocal, engine, get_db
 from .seed import popular_se_vazio
 
@@ -18,7 +18,7 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="ImobiScan API", version="0.4.0", lifespan=lifespan)
+app = FastAPI(title="ImobiScan API", version="0.5.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -156,3 +156,8 @@ def comparar(ids: str = Query(..., description="IDs separados por vírgula"), db
     if any(i is None for i in imoveis):
         raise HTTPException(404, "Imóvel não encontrado")
     return imoveis
+
+
+@app.post("/api/simulador")
+def simulador(dados: financiamento.Simulacao):
+    return financiamento.simular(dados)
