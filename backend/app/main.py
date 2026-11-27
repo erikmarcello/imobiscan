@@ -1,7 +1,10 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -18,7 +21,7 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="ImobiScan API", version="0.5.0", lifespan=lifespan)
+app = FastAPI(title="ImobiScan API", version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -161,3 +164,16 @@ def comparar(ids: str = Query(..., description="IDs separados por vírgula"), db
 @app.post("/api/simulador")
 def simulador(dados: financiamento.Simulacao):
     return financiamento.simular(dados)
+
+
+# Em produção a API também entrega o front-end já compilado (frontend/dist).
+FRONT = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+if FRONT.exists():
+    app.mount("/assets", StaticFiles(directory=FRONT / "assets"), name="assets")
+
+    @app.get("/{caminho:path}", include_in_schema=False)
+    def front(caminho: str):
+        arquivo = FRONT / caminho
+        if caminho and arquivo.is_file():
+            return FileResponse(arquivo)
+        return FileResponse(FRONT / "index.html")

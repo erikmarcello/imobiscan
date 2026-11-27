@@ -2,7 +2,6 @@
 
 Plataforma de inteligência imobiliária: analisa o mercado, ajuda a encontrar oportunidades de compra, compara imóveis e apresenta dados para clientes.
 
-> Projeto em desenvolvimento.
 
 ## Stack
 
@@ -26,6 +25,44 @@ npm run dev
 
 Abra http://localhost:5173.
 
+### Testes
+
+```bash
+cd backend
+pip install pytest httpx
+python -m pytest
+```
+
+### Deploy
+
+O `render.yaml` publica tudo num único serviço: o build compila o front-end e a API FastAPI entrega os arquivos estáticos. Para usar PostgreSQL, defina `DATABASE_URL` (e adicione `psycopg[binary]` ao `requirements.txt`).
+
+## Funcionalidades
+
+- **Dashboard:** total de imóveis, preço médio, R$/m² médio, valorização e bairros mais caros.
+- **Imóveis:** cadastro, edição, remoção, filtros (bairro, tipo, quartos, preço) e comparação lado a lado de até 4 imóveis.
+- **Mercado:** mediana do R$/m² por bairro e tipo, faixa de preços e índice mensal de valorização.
+- **Oportunidades:** imóveis abaixo dos comparáveis, com mapa, preço justo estimado e atalho para o simulador.
+- **Simulador:** SAC x Price, dinheiro necessário na compra (entrada, ITBI e cartório) e renda mínima.
+
+## Estrutura
+
+```
+backend/
+  app/
+    main.py            # rotas da API
+    models.py          # modelo Imovel (SQLAlchemy)
+    analytics.py       # estatísticas de mercado
+    oportunidades.py   # comparáveis e detector
+    financiamento.py   # tabelas SAC e Price
+    seed.py            # dados de demonstração
+  tests/
+frontend/
+  src/
+    pages/             # Dashboard, Imóveis, Mercado, Oportunidades, Simulador
+    components/
+```
+
 ## Roteiro
 
 - [x] Estrutura e identidade visual
@@ -33,7 +70,10 @@ Abra http://localhost:5173.
 - [x] Preço por m² e análise de mercado
 - [x] Comparação e detector de oportunidades (com mapa)
 - [x] Simulador financeiro (SAC e Price, ITBI e cartório)
-- [ ] Relatórios e IA
+- [x] Testes automatizados e deploy
+- [ ] Relatórios em PDF para clientes
+- [ ] Assistente com IA para descrever imóveis e explicar oportunidades
+- [ ] Importar anúncios de fontes externas
 
 ## Como o detector de oportunidades funciona
 
